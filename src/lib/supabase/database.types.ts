@@ -1594,6 +1594,54 @@ export type Database = {
           },
         ]
       }
+      sms_consents: {
+        Row: {
+          consent_text: string
+          created_at: string
+          household_id: string | null
+          id: string
+          phone_number: string
+          profile_id: string
+          source: string
+          status: string
+        }
+        Insert: {
+          consent_text: string
+          created_at?: string
+          household_id?: string | null
+          id?: string
+          phone_number: string
+          profile_id: string
+          source?: string
+          status: string
+        }
+        Update: {
+          consent_text?: string
+          created_at?: string
+          household_id?: string | null
+          id?: string
+          phone_number?: string
+          profile_id?: string
+          source?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sms_consents_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sms_consents_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stripe_webhook_events: {
         Row: {
           created_at: string

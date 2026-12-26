@@ -39,7 +39,9 @@ export default function PrivacyPage() {
           <p>
             <strong className="text-navy">Account information.</strong> When you create
             an account we collect your name, email address, and password (stored in
-            hashed form by our authentication provider). If you choose Google
+            hashed form by our authentication provider). If you opt in to text
+            alerts, we also collect your mobile number and a record of your consent
+            — the wording shown, the number given, and the date and time. If you choose Google
             sign-in, we receive your name and email address from Google. If you add
             a passkey or an authenticator app, we store the public credential
             information needed to verify you — never your fingerprint, face scan, or
@@ -102,6 +104,36 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
+        <Section title="Text messaging (SMS)">
+          <p>
+            KindCare is a SkillBinder LLC product. If you opt in — in Settings, by
+            saving your mobile number and ticking the consent box — KindCare may
+            text that number from KindCare&apos;s phone number,{" "}
+            <SupportPhone showLabel={false} />, about your own household:
+            voice-note and help alerts and account messages, such as a new voice
+            note from the person you support, a help alert, or a message about
+            your account or subscription.
+          </p>
+          <p>
+            Message frequency varies with your household&apos;s activity. Message
+            and data rates may apply, depending on your mobile plan. Reply{" "}
+            <strong className="text-navy">STOP</strong> to any text to opt out, and{" "}
+            <strong className="text-navy">HELP</strong> for help; you can also switch
+            text alerts off in Settings at any time. Consent to receive text
+            messages is not a condition of purchase — KindCare works without it,
+            and every alert also appears inside the app.
+          </p>
+          <p>
+            We never sell your phone number, and we never share it with third
+            parties for their marketing. We share it only with the messaging
+            providers who deliver the texts and as described in this notice. Text
+            alerts are being rolled out: opting in records your consent now, and
+            messages begin when the feature launches for your household. Text
+            messages are not an emergency service — for an immediate emergency,
+            call 911.
+          </p>
+        </Section>
+
         <Section title="Who can see household information">
           <p>
             Only people your household invites, in the role they are given. Access is
@@ -138,7 +170,9 @@ export default function PrivacyPage() {
             We keep household information while the household&apos;s account is
             active, so your family&apos;s history, plans, and recordings remain
             available to the people permitted to see them. Billing records are kept
-            as required for accounting and tax purposes. If you ask us to delete
+            as required for accounting and tax purposes. Text-message consent
+            records are kept while your account is active and afterwards as needed
+            to evidence consent and to honour opt-outs. If you ask us to delete
             your account or household, we will delete or de-identify its content,
             except where we must retain records for legal, accounting, or security
             reasons. To make a request, contact us using the details below.
@@ -149,7 +183,8 @@ export default function PrivacyPage() {
           <p>
             You can review and update your profile, household members and roles,
             contacts, plans, and notification preferences inside KindCare at any
-            time. Organizers can revoke invitations and remove members. You may
+            time. If you opted in to text alerts, you can opt out by replying STOP
+            to any text or by switching text alerts off in Settings. Organizers can revoke invitations and remove members. You may
             contact us to ask what information we hold about you, to correct it, or
             to ask for your account to be deleted. We respond to privacy requests
             from the account holder or household organizer, and we may need to

@@ -8,13 +8,16 @@ import { SupportEmail } from "@/components/brand/support-email";
 import { SupportPhone } from "@/components/brand/support-phone";
 import { HelpActionForm } from "@/components/household/help-action-form";
 import { NotificationPrefsForm } from "@/components/plan/notification-prefs-form";
+import { SmsOptInForm } from "@/components/plan/sms-optin-form";
 import { Card } from "@/components/ui/card";
 import { requireHousehold } from "@/lib/auth/session";
 import { loadHouseholdSubscription } from "@/lib/billing/subscription";
 import { brand } from "@/lib/copy";
 import { passwordResetCopy } from "@/lib/mail-copy";
 import { canManagePlan } from "@/lib/roles";
+import { formatUsPhone } from "@/lib/sms";
 import { isStripeConfigured } from "@/lib/stripe/env";
+import { formatWhen } from "@/lib/time";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -29,14 +32,22 @@ export default async function SettingsPage({
   const organizer = context.membership.role === "organizer";
   const canConfigureHelp = canManagePlan(context.membership.role);
   const supabase = await createClient();
-  const [{ data: profile }, subscription] = await Promise.all([
+  const [{ data: profile }, { data: smsConsent }, subscription] = await Promise.all([
     supabase
       .from("profiles")
       .select("notify_in_app, notify_email")
       .eq("id", context.userId)
       .maybeSingle(),
+    supabase
+      .from("sms_consents")
+      .select("phone_number, status, created_at")
+      .eq("profile_id", context.userId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
     loadHouseholdSubscription(supabase, context.membership.household.id),
   ]);
+  const smsOptedIn = smsConsent?.status === "opted_in" ? smsConsent : null;
 
   return (
     <AppShell
@@ -98,6 +109,19 @@ export default async function SettingsPage({
             <NotificationPrefsForm
               notifyInApp={profile?.notify_in_app ?? true}
               notifyEmail={profile?.notify_email ?? false}
+            />
+          </div>
+        </Card>
+        <Card>
+          <h2 className="font-serif text-2xl font-semibold text-navy">Text alerts</h2>
+          <div className="mt-5">
+            <SmsOptInForm
+              optedInPhone={smsOptedIn ? formatUsPhone(smsOptedIn.phone_number) : null}
+              optedInLabel={
+                smsOptedIn
+                  ? formatWhen(smsOptedIn.created_at, context.membership.household.timezone)
+                  : null
+              }
             />
           </div>
         </Card>

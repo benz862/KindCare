@@ -126,6 +126,21 @@ export default function TermsPage() {
           </p>
         </Section>
 
+        <Section title="Text messaging">
+          <p>
+            If you opt in to text alerts, you agree that KindCare (a SkillBinder
+            LLC product) may send text messages about your household — voice-note
+            and help alerts and account messages — to the mobile number you
+            provide, from KindCare&apos;s number, <SupportPhone showLabel={false} />.
+            Message frequency varies. Message and data rates may apply. Reply
+            STOP to opt out and HELP for help, or switch text alerts off in
+            Settings. Consent is not a condition of purchase. Text alerts are
+            being rolled out and, like in-app notifications, are not monitored
+            around the clock and are not a substitute for emergency services —
+            call 911 in an emergency.
+          </p>
+        </Section>
+
         <Section title="Availability and changes">
           <p>
             We work to keep KindCare available and reliable, but we do not guarantee

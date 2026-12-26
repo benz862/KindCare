@@ -316,6 +316,17 @@ export const notificationPrefSchema = z.object({
   notifyEmail: z.boolean(),
 });
 
+export const smsOptInSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .min(7, "Enter your mobile number.")
+    .max(30, "Use a shorter phone number."),
+  consent: z.boolean().refine((value) => value, {
+    message: "Please tick the consent box so we can record your agreement.",
+  }),
+});
+
 export const doseMarkSchema = z.object({
   doseId: z.uuid(),
   status: z.enum(doseStatuses),
