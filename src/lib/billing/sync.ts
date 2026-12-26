@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 
 import { getAppUrl } from "@/lib/app-url";
+import { pickSingleOrganizerHouseholdId } from "@/lib/billing/household-resolution";
 import { kindCarePlans } from "@/lib/billing/plans";
 import {
   customerIdFrom,
@@ -70,6 +71,52 @@ export function invoiceSubscriptionId(invoice: Stripe.Invoice) {
   return subscriptionIdFrom(value);
 }
 
+/**
+ * Fallback for subscriptions created outside Checkout (for example an owner
+ * comp created directly in Stripe): Checkout copies the household id into the
+ * subscription metadata, but a dashboard/API-created subscription may only
+ * carry a customer whose email matches the household organizer's sign-in
+ * email. Resolve that email to exactly one active organizer household, and
+ * fail closed (null) on any ambiguity.
+ */
+async function resolveHouseholdByCustomerEmail(customerId: string) {
+  const stripe = getStripe();
+  const customer = await stripe.customers.retrieve(customerId);
+  if ("deleted" in customer && customer.deleted) return null;
+  const email = customer.email?.trim().toLowerCase();
+  if (!email) return null;
+
+  const supabase = createServiceClient();
+  let profileId: string | null = null;
+  for (let page = 1; ; page += 1) {
+    const { data, error } = await supabase.auth.admin.listUsers({
+      page,
+      perPage: 200,
+    });
+    if (error) throw new Error(error.message);
+    const match = data.users.find(
+      (user) => user.email?.trim().toLowerCase() === email,
+    );
+    if (match) {
+      profileId = match.id;
+      break;
+    }
+    if (data.users.length < 200) break;
+  }
+  if (!profileId) return null;
+
+  const { data: memberships, error: membershipError } = await supabase
+    .from("household_members")
+    .select("household_id")
+    .eq("profile_id", profileId)
+    .eq("role", "organizer")
+    .eq("status", "active");
+  if (membershipError) throw new Error(membershipError.message);
+
+  const householdId = pickSingleOrganizerHouseholdId(memberships ?? []);
+  return householdId ? { householdId, profileId } : null;
+}
+
 export async function householdIdFromStripeCustomer(customerId: string | null) {
   if (!customerId) return null;
   const supabase = createServiceClient();
@@ -87,7 +134,7 @@ export async function syncStripeSubscription(
 ) {
   const supabase = createServiceClient();
   const customerId = customerIdFrom(subscription.customer);
-  const householdId =
+  let householdId =
     extra?.householdId ||
     subscription.metadata.household_id ||
     (customerId
@@ -99,6 +146,15 @@ export async function syncStripeSubscription(
             .maybeSingle()
         ).data?.household_id
       : null);
+
+  let resolvedProfileId: string | null = null;
+  if (!householdId && customerId) {
+    const resolved = await resolveHouseholdByCustomerEmail(customerId);
+    if (resolved) {
+      householdId = resolved.householdId;
+      resolvedProfileId = resolved.profileId;
+    }
+  }
 
   if (!householdId || !customerId) {
     return householdId ?? null;
@@ -123,7 +179,8 @@ export async function syncStripeSubscription(
     throw new Error(error.message);
   }
 
-  const organizerId = subscription.metadata.organizer_profile_id;
+  const organizerId =
+    subscription.metadata.organizer_profile_id || resolvedProfileId;
   await supabase.from("audit_events").insert({
     household_id: householdId,
     actor_profile_id:
