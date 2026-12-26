@@ -1,11 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 
 import { friendlyDatabaseError } from "@/lib/auth/errors";
 import { requireCareTeam, requireHousehold } from "@/lib/auth/session";
 import { firstIssue, voiceNoteSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
+import { transcribeAudio, transcriptionPlan } from "@/lib/transcription";
+import { voiceBucket } from "@/lib/voice-storage";
 
 export type MessageFormState = {
   error?: string;
@@ -99,6 +102,44 @@ export async function createVoiceNote(input: unknown): Promise<MessageFormState>
 
   if (parsed.data.sendNow) {
     await supabase.rpc("deliver_due_voice_notes");
+  }
+
+  // Transcribe the recording after the response so sending is never slowed
+  // or blocked by it. The transcript fills body_text only when the sender
+  // typed nothing, and the update is guarded the same way, so a sender's own
+  // words are never overwritten. Any failure just leaves the note as sent.
+  const plan = transcriptionPlan(parsed.data.storagePath, parsed.data.bodyText);
+  if (plan && parsed.data.storagePath) {
+    const storagePath = parsed.data.storagePath;
+    const noteId = note.id;
+    try {
+      after(async () => {
+        try {
+          const background = await createClient();
+          const { data: audio, error: downloadError } = await background.storage
+            .from(voiceBucket)
+            .download(storagePath);
+          if (downloadError || !audio) return;
+
+          const transcript = await transcribeAudio(audio, plan);
+          if (!transcript) return;
+
+          await background
+            .from("voice_notes")
+            .update({ body_text: transcript })
+            .eq("id", noteId)
+            .is("body_text", null);
+
+          revalidatePath("/messages");
+          revalidatePath("/home");
+          revalidatePath("/today");
+        } catch {
+          // Best effort only: the note itself is already delivered.
+        }
+      });
+    } catch {
+      // Scheduling transcription must never fail the send.
+    }
   }
 
   revalidatePath("/messages");
