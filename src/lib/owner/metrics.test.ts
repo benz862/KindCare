@@ -15,15 +15,15 @@ import {
 describe("owner billing metrics", () => {
   it("converts monthly and annual price IDs into estimated MRR", () => {
     const companion = kindCarePlans[0];
-    assert.equal(monthlyCentsForPriceId(companion.monthlyPriceId), 999);
-    assert.equal(monthlyCentsForPriceId(companion.annualPriceId), Math.round(9900 / 12));
+    assert.equal(monthlyCentsForPriceId(companion.monthlyPriceId), 1499);
+    assert.equal(monthlyCentsForPriceId(companion.annualPriceId), Math.round(14900 / 12));
     assert.equal(
       estimatedMrrCents([
         { status: "active", stripePriceId: companion.monthlyPriceId, cancelAtPeriodEnd: false },
         { status: "trialing", stripePriceId: companion.annualPriceId, cancelAtPeriodEnd: false },
         { status: "canceled", stripePriceId: companion.monthlyPriceId, cancelAtPeriodEnd: false },
       ]),
-      999 + Math.round(9900 / 12),
+      1499 + Math.round(14900 / 12),
     );
   });
 

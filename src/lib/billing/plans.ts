@@ -11,7 +11,13 @@ export type KindCarePlan = {
   annualCents: number;
 };
 
-/** Official SkillBinder live catalog. Do not invent KindCare prices. */
+/**
+ * Official SkillBinder live catalog. Do not invent KindCare prices.
+ * Prices raised Dec 26, 2026 (Glenn's decision): Companion $14.99/$149,
+ * Family $25.99/$259, Family Plus $39.99/$399. The previous Stripe prices
+ * ($9.99/$99, $14.99/$149, $24.99/$249) were left active in Stripe but are no
+ * longer referenced here; the live account had no subscriptions on them.
+ */
 export const KINDCARE_TRIAL_DAYS = 7;
 
 /**
@@ -33,30 +39,30 @@ export const kindCarePlans: KindCarePlan[] = [
     name: "KindCare Companion",
     summary: "One household, one person you support, and the caregiver who organizes care.",
     productId: "prod_VHZLxConhu5NGl",
-    monthlyPriceId: "price_1UH0DCDzwkYa5R1F29rWrzb1",
-    annualPriceId: "price_1UH0DCDzwkYa5R1FNdgvfh3d",
-    monthlyCents: 999,
-    annualCents: 9900,
+    monthlyPriceId: "price_1Ur0evDzwkYa5R1F3pUO856B",
+    annualPriceId: "price_1Ur0eyDzwkYa5R1FTzyc6DJw",
+    monthlyCents: 1499,
+    annualCents: 14900,
   },
   {
     key: "family",
     name: "KindCare Family",
     summary: "A larger household: up to two people you support and up to four caregivers.",
     productId: "prod_VHZLBYqQP5Frtx",
-    monthlyPriceId: "price_1UH0DCDzwkYa5R1FDg1eW1nB",
-    annualPriceId: "price_1UH0DCDzwkYa5R1FncDChiXT",
-    monthlyCents: 1499,
-    annualCents: 14900,
+    monthlyPriceId: "price_1Ur0f1DzwkYa5R1FcwSDe82Q",
+    annualPriceId: "price_1Ur0f3DzwkYa5R1FyvEl4zC1",
+    monthlyCents: 2599,
+    annualCents: 25900,
   },
   {
     key: "family_plus",
     name: "KindCare Family Plus",
     summary: "Up to four people you support and up to eight caregivers, each with a private care circle.",
     productId: "prod_VHZLiKqVSOUaBF",
-    monthlyPriceId: "price_1UH0DCDzwkYa5R1FTOsuGlrS",
-    annualPriceId: "price_1UH0DCDzwkYa5R1FxZdGMZRc",
-    monthlyCents: 2499,
-    annualCents: 24900,
+    monthlyPriceId: "price_1Ur0f6DzwkYa5R1FVZYj16k5",
+    annualPriceId: "price_1Ur0fADzwkYa5R1FI01kyHku",
+    monthlyCents: 3999,
+    annualCents: 39900,
   },
 ];
 
