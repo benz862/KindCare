@@ -13,23 +13,25 @@ The service-role client is server-only and limited to audit writes, auth adminis
 
 ## Application layout
 
-- `src/app/(auth)`: sign-in, sign-up, password recovery, and MFA challenge.
-- `src/app/(protected)/dad`: supported-member experience and consent controls.
-- `src/app/(protected)/caregiver`: caregiver Today and management workflows.
-- `src/app/(protected)/settings`: MFA and caregiver-only household administration.
-- `src/lib/auth`: centralized context and permission checks.
-- `src/lib/data`: household-scoped dashboard reads.
-- `supabase/migrations`: schema, RLS, storage, constraints, and atomic calendar review.
-- `supabase/tests`: database authorization tests.
+Routes are flat under `src/app` (there are no route groups); `src/proxy.ts` guards every non-public path and redirects signed-out requests to `/sign-in` (or `/owner/sign-in` for owner paths).
+
+- Public: `/` (marketing homepage), `/sign-in`, `/sign-up`, `/reset-password`, `/update-password`, `/privacy`, `/terms`, `/invite/[token]`, `/setup/[token]` and `/setup/[token]/device` (patient setup), `/auth/callback`, `/api/health`, `/api/stripe/webhook`.
+- Supported-member experience: `/home` (large-type home: today's message, next reminder, trusted contacts, help action).
+- Caregiver workspace: `/today`, `/messages`, `/moments`, `/conversations`, `/calendar`, `/plan`, `/people`, `/notices`.
+- Household administration: `/settings` (household, privacy, help action, billing), `/onboarding` (create a household).
+- Owner: `/owner` and `/owner/sign-in` (SkillBinder-only metrics and notices).
+- Companion APIs: `/api/companion` (text), `/api/companion/realtime` (voice), `/api/companion/record`.
+- Server Actions live beside the pages (`src/app/*-actions.ts`); shared logic is in `src/lib` (`auth`, `billing`, `owner`, `supabase`, plus plan/companion helpers).
+- `supabase/migrations`: schema, RLS, private storage policies, constraints, and the scheduled-delivery cron job.
 
 ## Data and job model
 
 Postgres is the source of truth. All household-owned rows include `household_id`, with composite foreign keys preventing a child resource from referencing another household. Local timestamps retain an IANA timezone and are converted server-side.
 
-`voice_messages`, delivery attempts, private storage policies, notifications, and idempotency keys establish the later delivery boundary, but this milestone does not upload or deliver audio. Queues/Cron must be added only with retry, deduplication, and missed-notification operations in place.
+Voice notes are uploaded to private, household-scoped Supabase Storage and played back through the signed-in member's session. Scheduled deliveries are stored in `scheduled_deliveries` and released by a Postgres `pg_cron` job calling `deliver_due_voice_notes()`, so a note does not appear to the member before its delivery time. All notifications are in-app only: there is no external email/SMS/push delivery yet, and adding it must come with the retry, deduplication, and missed-notification operations described in `docs/RUNBOOK.md`.
 
 ## Consent and safety
 
-Conversation consent is append-only: summaries, full transcripts, or safety-only. RLS allows caregiver transcript access only for `full_transcripts`; safety-only conversations are not caregiver-readable. Dad can see and change the current mode and its dated history.
+Conversation consent is append-only: summaries, full transcripts, or safety-only. RLS allows caregiver transcript access only for `full_transcripts`; safety-only conversations are not caregiver-readable. The supported member can see and change the current mode and its dated history.
 
-Medication data represents reminders and member check-ins only. `need_help` creates a factual concerning alert and a neutral in-app caregiver notification. Dad's page always offers direct trusted-contact and local emergency calling and explicitly says the app does not monitor or dispatch help.
+Medication data represents reminders and member check-ins only. `need_help` creates a factual concerning alert and a neutral in-app caregiver notification. The member's page always offers direct trusted-contact and local emergency calling and explicitly says the app does not monitor or dispatch help.

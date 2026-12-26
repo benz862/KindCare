@@ -22,7 +22,11 @@ Do not commit `.env.local`, service-role keys, or real person data.
 
 ## Current phase
 
-Foundation: KindCare design system, marketing landing page, privacy notice, and terms placeholder. Authentication, households, and data screens come next and require a dedicated KindCare Supabase project.
+Live product, Phase 1 revamp complete locally (Dec 26, 2026). Implemented: Supabase authentication (email/password, Google, passkeys, TOTP assurance for sensitive actions), households with role-based membership and RLS, patient setup links, member home, caregiver Today view, moments, voice/text notes with scheduled delivery (pg_cron), calendar, routines and caregiver-entered medication plans, one-tap requests, handoffs, help alerts, the OpenAI-powered voice/text companion, Stripe billing with a 7-day trial (Checkout + customer portal + webhooks), and an owner dashboard.
+
+Public face (Phase 1): a marketing homepage at `/` with public pricing and FAQ (sign-in remains at `/sign-in` and in a homepage section), complete privacy notice and terms pages, `/api/health`, Open Graph/Twitter metadata, and sitemap/robots.
+
+Still open (later phases): external notifications (email/SMS/push) — today all alerts and reminders are in-app only and invitations/setup links are shared by the family; account data export/deletion workflow; MFA recovery policy; and a verified end-to-end live production test. See `docs/RUNBOOK.md` for the launch gate.
 
 ## Verification
 

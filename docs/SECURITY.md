@@ -22,7 +22,7 @@ Before production, independently test:
 3. Invitation forwarding, email mismatch, replay, expiry, brute force, and account enumeration.
 4. Consent downgrade/withdrawal, transcript policy transitions, caregiver note leakage, and exported-data filtering.
 5. Schedule timezone/DST edge cases, duplicate jobs, retry storms, missed reminders, and neutral notification previews.
-6. Prompt/tool injection and unauthorized model actions before any AI provider is connected.
+6. Prompt/tool injection and unauthorized model actions against the connected OpenAI companion.
 7. Urgent-language false positives/negatives, rate limits, alert fatigue, and factual audit records.
 
 ## Known pre-launch gaps
@@ -30,7 +30,7 @@ Before production, independently test:
 - Ownership transfer uses a compensating server-side update because the current milestone has no privileged transactional API. Replace it with a reviewed transactional backend operation before production.
 - No account recovery policy exists for a lost MFA device.
 - No deletion/export workflow UI, backup restore test, penetration test, vendor review, or formal incident response has been completed.
-- No scheduled worker, external notification provider, AI, or audio upload is active.
+- Active in the current build: the pg_cron scheduled-delivery worker for voice notes, private audio upload/playback, and the OpenAI-powered companion (text and realtime voice) — each still needs the independent pre-production testing listed above. Still NOT active: any external notification provider (email/SMS/push); all alerts and reminders are in-app only.
 - The included policies and tests are a foundation, not a legal/compliance certification.
 
 ## Required operational separation

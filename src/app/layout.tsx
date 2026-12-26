@@ -17,13 +17,28 @@ const sourceSerif = Source_Serif_4({
   display: "swap",
 });
 
+const description = `${brand.tagline} ${brand.name} by ${brand.owner} provides supportive companionship and household care coordination for families helping a parent.`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),
   title: {
     default: brand.name,
     template: `%s · ${brand.name}`,
   },
-  description: `${brand.tagline} ${brand.name} by ${brand.owner} provides supportive companionship and household care coordination.`,
+  description,
+  openGraph: {
+    type: "website",
+    siteName: brand.name,
+    title: `${brand.name} — ${brand.tagline}`,
+    description,
+    url: brand.siteUrl,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${brand.name} — ${brand.tagline}`,
+    description,
+  },
   appleWebApp: {
     capable: true,
     title: brand.name,
