@@ -44,9 +44,6 @@ export const metadata: Metadata = {
     title: brand.name,
     statusBarStyle: "default",
   },
-  icons: {
-    apple: "/icon.png",
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

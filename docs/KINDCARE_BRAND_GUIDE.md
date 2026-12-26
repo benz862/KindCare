@@ -14,14 +14,15 @@ Use the primary tagline in website hero sections, social profiles, launch materi
 
 ## Logo
 
-The primary logo is the hands-and-spark mark with the `KindCare` wordmark.
+The primary logo is the hands-and-spark mark with the `KindCare` wordmark. The current artwork is Glenn's approved logo of Dec 26, 2026 (navy and teal hands, coral spark, navy serif wordmark).
 
-- Asset: `src/assets/brand/kindcare-logo-hands.png`
+- Source artwork: `~/workspace/kindcare/logo/kindcare-new-lockup-colour.png` (full lockup) and `kindcare-new-mark.png` (symbol alone); a navy lockup and a clean white lockup live alongside them in the same folder.
+- In this codebase the artwork is embedded, exactly as supplied, in `src/assets/brand/logo-data.ts` and rendered by `src/components/brand/brand-mark.tsx`; the favicon (`src/app/icon.svg`), Apple icon (`src/app/apple-icon.tsx`), manifest icons (`/api/brand/icon/<size>`) and the social share image (`src/app/opengraph-image.tsx`) all derive from the same embedded artwork.
 - Symbol: two open hands gently holding a coral spark.
 - Meaning: trusted support, connection, and attentive care.
 - Use the complete logo for website headers and social profile covers. Use the hands symbol alone for avatars and app icons.
 
-Keep clear space around the mark equal to the height of the dot over the `i`. Do not stretch, rotate, outline, place on busy photography, or add additional symbols.
+Keep clear space around the mark equal to the height of the dot over the `i`. Never stretch, skew, rotate, outline, recolor, or redraw the logo; always place it at its native aspect ratio. Do not place it on busy photography or add additional symbols.
 
 ## Color palette
 

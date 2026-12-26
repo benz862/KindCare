@@ -17,9 +17,12 @@ const publicPrefixes = [
   "/auth/callback",
   "/api/stripe",
   "/api/health",
+  "/api/brand/icon",
   "/sitemap.xml",
   "/robots.txt",
   "/opengraph-image",
+  "/apple-icon",
+  "/manifest.webmanifest",
 ];
 
 function isPublicPath(pathname: string) {
