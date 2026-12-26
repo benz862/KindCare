@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { HelpPanel } from "@/components/member/connection-panels";
 import { CompanionPanel } from "@/components/member/companion-panel";
+import { LeaveMessage } from "@/components/member/leave-message";
 import { AddToHomeCard } from "@/components/patient/add-to-home-card";
 import { PatientShell } from "@/components/layout/patient-shell";
 import { VoicePlayer } from "@/components/messages/voice-player";
@@ -11,6 +12,7 @@ import { requireMemberHome } from "@/lib/auth/session";
 import { runDueDeliveries, signedVoiceUrl } from "@/lib/connection";
 import { brand } from "@/lib/copy";
 import { loadRangeItems, nextOpenItem } from "@/lib/plan";
+import { isHouseholdRole, roleLabels } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { formatWhen, ymdInZone } from "@/lib/time";
 
@@ -30,7 +32,7 @@ export default async function MemberHomePage() {
   const patientFilter = <T extends { eq: (column: string, value: string) => T }>(query: T) =>
     patientId ? query.eq("patient_id", patientId) : query.eq("household_id", householdId);
 
-  const [{ data: deliveries }, { data: notes }, { data: contacts }, { data: profiles }, { data: alerts }, { items }] =
+  const [{ data: deliveries }, { data: notes }, { data: contacts }, { data: profiles }, { data: members }, { data: alerts }, { items }] =
     await Promise.all([
       patientFilter(
         supabase
@@ -49,6 +51,11 @@ export default async function MemberHomePage() {
           .order("name"),
       ),
       supabase.from("profiles").select("id, display_name"),
+      supabase
+        .from("household_members")
+        .select("profile_id, role")
+        .eq("household_id", householdId)
+        .eq("status", "active"),
       patientFilter(
         supabase
           .from("help_alerts")
@@ -82,12 +89,33 @@ export default async function MemberHomePage() {
     includeInTalk: contact.include_in_talk,
     isEmergency: contact.is_emergency,
   }));
+  const careTeamOrder = { organizer: 0, caregiver: 1, helper: 2 } as const;
+  const careTeam = (members ?? [])
+    .filter(
+      (member) =>
+        member.profile_id !== context.userId &&
+        isHouseholdRole(member.role) &&
+        member.role in careTeamOrder,
+    )
+    .map((member) => {
+      const role = isHouseholdRole(member.role) ? member.role : "helper";
+      return {
+        id: member.profile_id,
+        name:
+          (profiles ?? []).find((profile) => profile.id === member.profile_id)?.display_name ??
+          "KindCare member",
+        roleLabel: roleLabels[role],
+        order: role in careTeamOrder ? careTeamOrder[role as keyof typeof careTeamOrder] : 3,
+      };
+    })
+    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
+    .map(({ id, name, roleLabel }) => ({ id, name, roleLabel }));
 
   return (
     <PatientShell displayName={context.displayName}>
       <h1 className="font-serif text-4xl font-semibold text-navy">Hello, {context.displayName}</h1>
       <p className="mt-3 text-lg leading-8 text-ink/75">
-        Four things, kept simple. KindCare is companionship and coordination, not medical care.
+        A few things, kept simple. KindCare is companionship and coordination, not medical care.
       </p>
 
       <div className="mt-8 grid gap-5">
@@ -127,6 +155,17 @@ export default async function MemberHomePage() {
             </>
           )}
         </Card>
+
+        {patientId ? (
+          <Card>
+            <h2 className="font-serif text-3xl font-semibold text-navy">Leave a message</h2>
+            <p className="mt-3 text-lg leading-8 text-ink/75">
+              Record a short voice message for your family. They will hear your voice,
+              just as you hear theirs.
+            </p>
+            <LeaveMessage patientId={patientId} recipients={careTeam} />
+          </Card>
+        ) : null}
 
         <HelpPanel
           contacts={contactList}
