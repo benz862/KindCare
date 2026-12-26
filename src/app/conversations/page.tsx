@@ -25,7 +25,7 @@ export default async function ConversationsPage() {
   const memberName = (id: string) => profiles?.find((profile) => profile.id === id)?.display_name ?? "Member";
 
   return (
-    <AppShell displayName={context.displayName} role={context.membership.role} householdName={context.membership.household.name}>
+    <AppShell displayName={context.displayName} role={context.membership.role} householdName={context.membership.household.name} email={context.email}>
       <p className="text-xs font-bold tracking-[0.16em] text-navy/60">CONVERSATIONS</p>
       <h1 className="mt-3 font-serif text-4xl font-semibold text-navy">KindCare Companion updates</h1>
       <p className="mt-3 max-w-2xl leading-7 text-ink/75">

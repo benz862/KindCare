@@ -185,6 +185,7 @@ export function careShellProps(context: CareSession) {
     displayName: context.displayName,
     role: context.membership.role,
     householdName: context.membership.household.name,
+    email: context.email,
     patients: context.patients.map((patient) => ({
       id: patient.id,
       displayName: patient.displayName,

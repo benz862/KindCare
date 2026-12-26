@@ -25,6 +25,7 @@ export default async function NoticesPage() {
       displayName={context.displayName}
       role={context.membership.role}
       householdName={context.membership.household.name}
+      email={context.email}
     >
       <p className="text-xs font-bold tracking-[0.16em] text-navy/60">NOTICES</p>
       <h1 className="mt-3 font-serif text-4xl font-semibold text-navy">In-app notices</h1>

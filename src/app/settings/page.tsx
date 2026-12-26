@@ -43,6 +43,7 @@ export default async function SettingsPage({
       displayName={context.displayName}
       role={context.membership.role}
       householdName={context.membership.household.name}
+      email={context.email}
     >
       <p className="text-xs font-bold tracking-[0.16em] text-navy/60">SETTINGS</p>
       <h1 className="mt-3 font-serif text-4xl font-semibold text-navy">Household and privacy</h1>

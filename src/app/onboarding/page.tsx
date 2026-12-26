@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { HouseholdSetupForm } from "@/components/auth/auth-form";
 import { PageShell } from "@/components/layout/page-shell";
 import { Card } from "@/components/ui/card";
+import { isKindCareOwner } from "@/lib/auth/owner";
 import { requireSession } from "@/lib/auth/session";
 import { homePathForRole } from "@/lib/roles";
 import { brand } from "@/lib/copy";
@@ -30,6 +32,14 @@ export default async function OnboardingPage() {
         <div className="mt-7">
           <HouseholdSetupForm />
         </div>
+        {isKindCareOwner(context.email) ? (
+          <p className="mt-6 border-t border-navy/8 pt-5 text-sm leading-6 text-navy/75">
+            You are signed in as the KindCare owner.{" "}
+            <Link href="/owner" className="font-semibold text-navy underline underline-offset-4">
+              Open the owner dashboard
+            </Link>
+          </p>
+        ) : null}
         <p className="mt-6 text-sm leading-6 text-navy/70">{brand.safety}</p>
       </Card>
     </PageShell>

@@ -73,6 +73,7 @@ export default async function MessagesPage() {
       displayName={context.displayName}
       role={context.membership.role}
       householdName={context.membership.household.name}
+      email={context.email}
     >
       <p className="text-xs font-bold tracking-[0.16em] text-navy/60">MESSAGES</p>
       <h1 className="mt-3 font-serif text-4xl font-semibold text-navy">Leave a warm note</h1>

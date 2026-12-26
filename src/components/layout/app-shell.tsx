@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/brand/brand-mark";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Button } from "@/components/ui/button";
 import { PatientSwitcher } from "@/components/patient/patient-switcher";
+import { isKindCareOwner } from "@/lib/auth/owner";
 import type { HouseholdRole } from "@/lib/roles";
 import { isCareTeamRole, roleLabels } from "@/lib/roles";
 import { cn } from "@/lib/cn";
@@ -15,6 +16,7 @@ type AppShellProps = {
   displayName: string;
   role: HouseholdRole;
   householdName: string;
+  email?: string | null;
   patients?: { id: string; displayName: string }[];
   activePatientId?: string;
   activePatientName?: string;
@@ -25,11 +27,13 @@ export function AppShell({
   displayName,
   role,
   householdName,
+  email,
   patients = [],
   activePatientId,
   activePatientName,
 }: AppShellProps) {
   const careTeam = isCareTeamRole(role);
+  const owner = isKindCareOwner(email);
 
   return (
     <div className="flex min-h-full flex-col bg-cloud">
@@ -64,6 +68,7 @@ export function AppShell({
                   <NavLink href="/moments">Moments</NavLink>
                 </>
               )}
+              {owner ? <NavLink href="/owner">Owner dashboard</NavLink> : null}
               <NavLink href="/notices">Notices</NavLink>
               <NavLink href="/settings">Settings</NavLink>
               <form action={signOut}>
