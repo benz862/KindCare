@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         KINDCARE · {brand.owner.toUpperCase()}
       </p>
       <h1 className="mt-3 font-serif text-4xl font-semibold text-navy">Privacy notice</h1>
-      <p className="mt-3 text-sm text-navy/60">Last updated December 26, 2026</p>
+      <p className="mt-3 text-sm text-navy/60">Last updated December 28, 2026</p>
       <div className="mt-6 grid gap-7 leading-7 text-ink/80">
         <p>
           {brand.ownerLine} This notice explains what information KindCare collects,
@@ -131,6 +131,13 @@ export default function PrivacyPage() {
             messages begin when the feature launches for your household. Text
             messages are not an emergency service — for an immediate emergency,
             call 911.
+          </p>
+          <p>
+            No mobile information will be shared with third parties or
+            affiliates for marketing or promotional purposes. All categories of
+            information described in this notice exclude text messaging
+            originator opt-in data and consent; this information will not be
+            shared with any third parties.
           </p>
         </Section>
 

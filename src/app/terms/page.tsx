@@ -25,7 +25,7 @@ export default function TermsPage() {
         KINDCARE · {brand.owner.toUpperCase()}
       </p>
       <h1 className="mt-3 font-serif text-4xl font-semibold text-navy">Terms of use</h1>
-      <p className="mt-3 text-sm text-navy/60">Last updated December 26, 2026</p>
+      <p className="mt-3 text-sm text-navy/60">Last updated December 28, 2026</p>
       <div className="mt-6 grid gap-7 leading-7 text-ink/80">
         <p>
           {brand.ownerLine} These terms govern your use of KindCare. By creating an
@@ -128,8 +128,9 @@ export default function TermsPage() {
 
         <Section title="Text messaging">
           <p>
-            If you opt in to text alerts, you agree that KindCare (a SkillBinder
-            LLC product) may send text messages about your household — voice-note
+            If you opt in to text alerts, you join the KindCare Text Alerts
+            program, operated by KindCare (a SkillBinder LLC product). KindCare
+            may send text messages about your household — voice-note
             and help alerts and account messages — to the mobile number you
             provide, from KindCare&apos;s number, <SupportPhone showLabel={false} />.
             Message frequency varies. Message and data rates may apply. Reply
